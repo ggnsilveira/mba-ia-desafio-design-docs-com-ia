@@ -15,7 +15,7 @@ A exigência central é que nada seja inventado. Cada requisito, decisão ou res
 
 ## Workflow adotado
 
-O trabalho seguiu cinco fases, com uma parada para revisão ao fim de cada uma, e depois uma avaliação independente. A ordem é a sugerida no enunciado: decisões primeiro, PRD por último.
+O trabalho seguiu cinco fases, com uma parada para revisão ao fim de cada uma, depois uma avaliação independente e, por fim, uma revisão pela régua do material do professor. A ordem é a sugerida no enunciado: decisões primeiro, PRD por último.
 
 1. **Inventário.** Antes de qualquer documento, a IA montou um arquivo de trabalho, fora da entrega, com:
    - cada fala relevante da transcrição, com trecho literal, categoria (decisão, requisito, restrição, descartado, adiado, em aberto) e `[hh:mm] Nome`;
@@ -26,7 +26,8 @@ O trabalho seguiu cinco fases, com uma parada para revisão ao fim de cada uma, 
 3. **FDD**, com a seção "Integração com o sistema existente" apoiada no mapa de código da fase 1.
 4. **PRD e Tracker.** O tracker foi gerado por script a partir do inventário, e não escrito de memória.
 5. **Autochecagem.** Foi feita critério a critério do enunciado, com grep de toda referência `[hh:mm] Nome` e de todo caminho citado, e com o confronto dos números com os valores canônicos.
-6. **Avaliação independente.** Uma sessão nova, sem o histórico da escrita, fez o papel de corretor exigente. Na primeira rodada, só de leitura, ela comparou esta entrega com outras duas versões do mesmo desafio e listou os problemas por gravidade. Eu escolhi quais corrigir. Depois, a mesma sessão aplicou as correções aprovadas e reavaliou o resultado mais duas vezes.
+6. **Avaliação independente.** Uma sessão nova, sem o histórico da escrita, fez o papel de corretor exigente. Na primeira rodada, só de leitura, ela comparou esta entrega com outras duas versões do mesmo desafio e listou os problemas por gravidade. Eu escolhi quais corrigir. Depois, a mesma sessão aplicou as correções aprovadas e reavaliou o resultado mais três vezes.
+7. **Revisão pela régua do professor.** O avaliador passou a usar também o material do curso: os prompts de PRD e de FDD do professor, com seus esqueletos e checagens de consistência, e o plugin de ADRs dele. A IA reestruturou o PRD e o FDD nesse formato.
 
 Duas regras guiaram a interação:
 - **Fronteira entre documentos:** cada conteúdo mora num lugar só, e os outros documentos usam link.
@@ -64,7 +65,7 @@ e relevante, e nada que não seja.
 
 ```text
 ## Fases (pare ao fim de cada uma para eu revisar)
-Fase 1 — Inventário (arquivo de trabalho fora de docs/, não é entregável):
+Fase 1: Inventário (arquivo de trabalho fora de docs/, não é entregável):
   a) Transcrição: tabela com id | categoria (decisão fechada, requisito,
      restrição, descartado, adiado, em aberto, detalhe secundário) |
      trecho LITERAL | [hh:mm] Nome.
@@ -72,10 +73,10 @@ Fase 1 — Inventário (arquivo de trabalho fora de docs/, não é entregável):
      tamanho, carência, intervalo de polling) com a fonte. Aponte conflitos.
   c) Código: arquivos que a feature toca (changeStatus, erros, middlewares,
      roles, logger, schema Prisma), com o que cada um faz hoje.
-Fase 2 — ADRs e RFC, usando só o inventário.
-Fase 3 — FDD (com "Integração com o sistema existente" apoiada na fase 1c).
-Fase 4 — PRD e TRACKER (o tracker é gerado do inventário, não de memória).
-Fase 5 — Autochecagem: critério a critério (✅/❌ com arquivo e linha), grep
+Fase 2: ADRs e RFC, usando só o inventário.
+Fase 3: FDD (com "Integração com o sistema existente" apoiada na fase 1c).
+Fase 4: PRD e TRACKER (o tracker é gerado do inventário, não de memória).
+Fase 5: Autochecagem: critério a critério (✅/❌ com arquivo e linha), grep
   de todo [hh:mm] Nome e de todo caminho citado, e confronto dos números com
   os valores canônicos. Liste o que corrigiu.
 O README do processo fica para o fim, quando eu pedir.
@@ -125,7 +126,7 @@ Para cada versão, verifique:
 
 ## Iterações e ajustes
 
-Foram seis iterações principais: uma por fase, cada uma fechada com revisão antes da seguinte, e a da avaliação independente. Dentro delas, as checagens automáticas pegaram erros que a primeira versão da IA deixou passar.
+Foram sete iterações principais: uma por fase, cada uma fechada com revisão antes da seguinte, a da avaliação independente e a da revisão pela régua do professor. Dentro delas, as checagens automáticas pegaram erros que a primeira versão da IA deixou passar.
 
 **Falas ambíguas (fase 1).** A IA encontrou 10 pontos em que a transcrição admite mais de uma leitura e parou para perguntar. Os principais:
 - **"5 tentativas"** ([09:17] Larissa): com 5 intervalos de backoff e "quase 15 horas" de janela, a conta só fecha se o envio inicial não for uma das 5. A frase ficou literal e a dúvida virou a questão Q2 do RFC.
@@ -163,14 +164,21 @@ As fontes foram acrescentadas e o inventário completado, até zero divergência
 
 Uma segunda rodada da avaliação, sobre a versão corrigida, achou efeitos colaterais da própria correção: o resumo do RFC ainda falava em 13 questões, a nova rota de listagem não cabia no router montado em `/webhooks`, e três critérios de aceite do FDD afirmavam como fato o que o corpo do documento marcava como proposta. Os três foram ajustados.
 
+**Régua do professor (fase 7).** Até aqui, o avaliador só usava os critérios do enunciado, e a entrega passava em todos. Quando ele passou a seguir o material do curso, apareceram lacunas de formato:
+- **PRD:** os requisitos funcionais eram uma linha de tabela, sem fluxo principal, exceções, erros previstos e prioridade. Faltavam a seção "Arquitetura e abordagem", os requisitos não funcionais por categoria (com disponibilidade) e o plano de contingência de cada risco.
+- **FDD:** faltavam suposições e restrições, parâmetros com valor default, invariantes, spans e amostragem de tracing, dashboards e alertas, versões mínimas das dependências e contingência nos riscos.
+- **Estilo:** os prompts do professor pedem para não usar travessões, e eles apareciam em títulos, links e no tracker.
+
+Tudo o que a reunião não definiu, como prioridades, meta de disponibilidade e planos de contingência, entrou como "Proposta, validar com <papel>" e ganhou linha na seção de propostas do tracker.
+
 ## Como navegar a entrega
 
 Ordem sugerida de leitura:
 
-1. [docs/PRD.md](docs/PRD.md): problema, público, objetivos, escopo e o que ficou fora, requisitos e critérios de aceitação.
+1. [docs/PRD.md](docs/PRD.md): problema, público, objetivos, escopo e o que ficou fora, requisitos no formato do curso, arquitetura em resumo, riscos com contingência e critérios de aceitação.
 2. [docs/RFC.md](docs/RFC.md): a proposta técnica, as 11 alternativas descartadas na reunião e as 14 questões em aberto.
 3. [docs/adrs/](docs/adrs/README.md): 8 ADRs, um por decisão. Os seis primeiros são as decisões principais da reunião; o 007 e o 008 tratam de payload e de filtro de status.
 4. [docs/FDD.md](docs/FDD.md): modelo de dados, fluxos, contratos HTTP, matriz de erros `WEBHOOK_*`, resiliência, observabilidade e integração com o código existente.
-5. [docs/TRACKER.md](docs/TRACKER.md): origem de cada item, com 391 linhas. São 82% da transcrição e 18% do código, e as 57 propostas sem fonte direta ficam numa seção à parte.
+5. [docs/TRACKER.md](docs/TRACKER.md): origem de cada item, com 417 linhas. São 82% da transcrição e 18% do código, e as 69 propostas sem fonte direta ficam numa seção à parte.
 
 Tudo o que aparece como "Proposta, validar com <papel>" não veio da reunião e precisa da confirmação da pessoa indicada.

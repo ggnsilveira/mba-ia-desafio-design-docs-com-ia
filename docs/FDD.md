@@ -1,7 +1,9 @@
-# FDD — Sistema de Webhooks de Notificação de Pedidos
+# FDD: Sistema de Webhooks de Notificação de Pedidos
 
 | Campo | Valor |
 | --- | --- |
+| Versão | 1.0 |
+| Responsável técnico | Larissa (Tech Lead), que abre o doc de design e revisa com Bruno e Diego ([09:50] Larissa) |
 | Proposta de origem | [RFC](RFC.md) |
 | Decisões | [ADR-001](adrs/ADR-001-outbox-no-mysql.md) a [ADR-008](adrs/ADR-008-filtro-de-status-na-insercao.md) |
 | Produto | [PRD](PRD.md) |
@@ -14,6 +16,19 @@ Este documento diz **como construir**. O porquê de cada decisão está no ADR c
 - O projeto não tem fila, cliente HTTP nem processo em segundo plano: o `package.json` só tem scripts da API, e o `docker-compose.yml` sobe só o MySQL.
 - A feature acrescenta um caminho de saída sem colocar HTTP dentro dessa transação ([ADR-001](adrs/ADR-001-outbox-no-mysql.md)), com um worker próprio ([ADR-002](adrs/ADR-002-worker-separado-em-polling.md)).
 - O problema de negócio está no [PRD](PRD.md) e a proposta no [RFC](RFC.md).
+
+**Restrições** (decididas na reunião):
+
+- Sem infraestrutura nova: a outbox fica no MySQL existente ([09:07] Diego).
+- Mesmo banco e mesma stack da API, mas em outro processo ([09:11] Diego).
+- Um único worker, para manter a ordem por pedido ([09:12] Diego).
+- URL de webhook só https ([09:23] Sofia) e payload de até 64KB ([09:24] Larissa).
+- Nenhuma biblioteca nova: Pino, AppError e o middleware de erro existentes ([09:29] Bruno).
+
+**Suposições** (Proposta, validar com Diego):
+
+- O volume de mudanças de status cabe num worker único lendo lotes de 10 linhas a cada 2 segundos.
+- O endpoint do cliente aceita `POST` com JSON e responde com status 2xx quando recebe o evento.
 
 ## 2. Objetivos técnicos
 
@@ -335,7 +350,7 @@ Status codes:
 
 | Status | Código | Quando |
 | --- | --- | --- |
-| 201 | — | Webhook criado |
+| 201 | n/a | Webhook criado |
 | 400 | `VALIDATION_ERROR` | Body fora do schema Zod |
 | 400 | `WEBHOOK_INVALID_URL` | URL que não é https |
 | 401 | `UNAUTHORIZED` | Sem JWT ou JWT inválido |
@@ -598,6 +613,27 @@ Estes códigos não viram resposta HTTP. Eles ficam gravados na outbox, no hist�
 | API reiniciando | Não afeta o worker, que é outro processo | [09:11] Diego |
 | Ordem por pedido | Garantida só com worker único; o efeito do retry na ordem está na RFC Q10 | [09:13] Larissa |
 
+**Parâmetros e valores default.** Ficam como constantes do módulo de webhooks, sem variável de ambiente nova (seção 11).
+
+| Parâmetro | Default | Origem |
+| --- | --- | --- |
+| `POLL_INTERVAL_MS` | 2000 | [09:09] Diego |
+| `BATCH_SIZE` | 10 | “batch pequeno” ([09:08] Diego); o número é Proposta, validar com Diego |
+| `DELIVERY_TIMEOUT_MS` | 10000 | [09:42] Diego |
+| `RETRY_DELAYS` | 1 min, 5 min, 30 min, 2 h, 12 h | [09:17] Larissa |
+| `MAX_PAYLOAD_BYTES` | 65536 | [09:24] Larissa; contar 64KB como 65.536 bytes é Proposta, validar com Larissa |
+| `SECRET_GRACE_PERIOD_MS` | 86400000 (24 h) | [09:21] Sofia |
+
+Os nomes das constantes são Proposta, validar com Bruno.
+
+**Invariantes**
+
+- Se a mudança de status foi salva, o evento também foi; se ela sofreu rollback, o evento também sumiu ([09:06] Diego).
+- Um evento tem o mesmo `eventId` em todos os envios e reenvios ([09:25] Diego).
+- O payload gravado não muda depois da inserção ([09:52] Larissa).
+- Todo evento termina entregue ou na DLQ, e nunca fica pendente para sempre ([09:15] Diego).
+- Um webhook tem no máximo duas secrets válidas ao mesmo tempo. Proposta, validar com Sofia (seção 6.5).
+
 ## 9. Observabilidade
 
 **Logs** (Pino existente, `src/shared/logger/index.ts`; [09:29] Bruno). Os eventos seguem o padrão snake_case de `src/server.ts` (`server_started`). Os nomes abaixo são Proposta, validar com Diego, exceto o log de replay, exigido em [09:36] Sofia.
@@ -624,19 +660,50 @@ Estes códigos não viram resposta HTTP. Eles ficam gravados na outbox, no hist�
 | Taxa de sucesso por webhook | `webhook_deliveries.success` | Identificar cliente com problema |
 | Tamanho da DLQ | `webhook_dead_letter` com `replayedAt IS NULL` | Fila de trabalho manual |
 
+As métricas por `webhookId` têm cardinalidade igual ao número de webhooks cadastrados, que é baixa enquanto os clientes forem poucos.
+
 **Tracing.** O projeto também não tem biblioteca de tracing. A correlação é feita pelo `eventId`, presente em todos os logs do evento e no `X-Event-Id`, de modo que o cliente e o suporte falam do mesmo identificador; o `orderId` liga o evento ao pedido. Proposta, validar com Diego.
+
+Spans previstos para quando houver biblioteca de tracing, também Proposta, validar com Diego:
+
+| Span | Onde | Atributos |
+| --- | --- | --- |
+| `webhook.publish` | Dentro da transação de `changeStatus` | `eventId`, `orderId`, `toStatus`, `webhookCount` |
+| `webhook.worker.cycle` | Um ciclo de polling | `batchSize`, linhas lidas |
+| `webhook.deliver` | Um envio HTTP | `eventId`, `webhookId`, `attempt`, `responseStatus` |
+
+A amostragem é de 100% dos envios: cada span corresponde a uma mudança de status de pedido, e não a tráfego de alto volume.
+
+**Dashboards e alertas.** Painel interno de operação, que não é o painel do cliente fora de escopo no PRD (FORA-02). Tudo é Proposta, validar com Diego.
+
+| Item | Condição |
+| --- | --- |
+| Painel | As quatro métricas acima, por webhook e no total |
+| Alerta de latência | Evento `PENDING` há mais de 10 s, a meta do [PRD](PRD.md) (OBJ-01) |
+| Alerta de worker parado | Nenhum ciclo do worker no último minuto |
+| Alerta de DLQ | Item novo em `webhook_dead_letter` |
 
 ## 10. Dependências e compatibilidade
 
-| Item | Detalhe | Origem |
-| --- | --- | --- |
-| Banco e ambiente | Mesmo MySQL e mesma `DATABASE_URL` ([09:30] Bruno). O worker sobe com o mesmo `.env` da API, porque `env.ts` exige `JWT_SECRET` | [09:30] Bruno; `src/config/env.ts` |
-| Migração | Nova migração Prisma, só aditiva: quatro tabelas e a relação inversa em `Customer`. Nenhuma coluna existente muda | `prisma/migrations/` |
-| Bibliotecas | Nenhuma nova: Prisma, Pino, Zod, Express e `uuid` já estão no `package.json`; HMAC com `node:crypto` e HTTP com `fetch` nativo | [09:29] Bruno; `package.json` |
-| Scripts | `"worker": "tsx --env-file=.env src/worker.ts"` e `"start:worker": "node --env-file=.env dist/worker.js"`, no molde de `dev` e `start` | [09:11] Larissa; nomes exatos são Proposta, validar com Larissa |
-| API existente | Nenhuma rota ou resposta existente muda; `PATCH /orders/:id/status` responde igual | `src/modules/orders/order.controller.ts` |
-| Clientes | Endpoint https, verificação de HMAC e deduplicação por `X-Event-Id`, documentados no portal | [09:23] Sofia; [ADR-004](adrs/ADR-004-hmac-sha256-com-secret-por-endpoint.md); [ADR-005](adrs/ADR-005-at-least-once-com-x-event-id.md); [09:26] Marcos |
-| Revisão | Pelo menos dois dias úteis de revisão de segurança antes do deploy | [09:46] Sofia |
+| Componente | Versão mínima | Observações | Origem |
+| --- | --- | --- | --- |
+| Node.js | 20 | `fetch` nativo com `AbortSignal` para o envio e `node:crypto` para o HMAC | `package.json` |
+| MySQL | 8.0 | Mesmo banco e mesma `DATABASE_URL` da API ([09:30] Bruno) | `docker-compose.yml`; [09:30] Bruno |
+| Prisma e `@prisma/client` | 5.22.0 | Nova migração, só aditiva: quatro tabelas e a relação inversa em `Customer` | `package.json`; `prisma/migrations/` |
+| Pino | 9.5.0 | Logger existente, sem biblioteca nova ([09:29] Bruno) | `package.json`; [09:29] Bruno |
+| Zod | 3.23.8 | Schemas das rotas do módulo | `package.json` |
+| Express | 4.21.1 | Rotas do módulo no router existente | `package.json` |
+| `uuid` | 11.0.3 | Já usado no request logger | `package.json` |
+| Arquivo `.env` | n/a | O worker sobe com o mesmo `.env` da API, porque `env.ts` exige `JWT_SECRET` | `src/config/env.ts` |
+| Scripts | n/a | `"worker": "tsx --env-file=.env src/worker.ts"` e `"start:worker": "node --env-file=.env dist/worker.js"`, no molde de `dev` e `start` | [09:11] Larissa; nomes exatos são Proposta, validar com Larissa |
+| Revisão de segurança | n/a | Pelo menos dois dias úteis antes do deploy | [09:46] Sofia |
+
+**Garantias de compatibilidade**
+
+- Nenhuma rota ou resposta existente muda; `PATCH /orders/:id/status` responde igual (`src/modules/orders/order.controller.ts`).
+- A migração só acrescenta tabelas e não altera colunas existentes (`prisma/migrations/`).
+- As rotas novas seguem o prefixo `/api/v1` da API (`src/app.ts`).
+- Para os clientes: endpoint https ([09:23] Sofia), verificação do HMAC ([ADR-004](adrs/ADR-004-hmac-sha256-com-secret-por-endpoint.md)) e deduplicação por `X-Event-Id` ([ADR-005](adrs/ADR-005-at-least-once-com-x-event-id.md)), documentados no portal ([09:26] Marcos).
 
 ## 11. Integração com o sistema existente
 
@@ -696,14 +763,52 @@ Também é novo `src/worker.ts`.
 
 ## 13. Riscos e mitigação
 
-Os riscos de produto estão no [PRD](PRD.md#10-riscos-e-mitigação) e os de arquitetura no [RFC](RFC.md#6-impacto-e-riscos). O R1 do RFC, cliente lento atrasando os demais, é acompanhado pela métrica de latência da seção 9. Aqui ficam só os riscos de implementação.
+Os riscos de produto estão no [PRD](PRD.md#11-riscos-e-mitigação) e os de arquitetura no [RFC](RFC.md#6-impacto-e-riscos). O R1 do RFC, cliente lento atrasando os demais, é acompanhado pela métrica de latência da seção 9. Aqui ficam só os riscos de implementação. Probabilidade e impacto são estimativas da redação, e as mitigações e planos de contingência sem fonte são Proposta; validar com Larissa.
 
-| Risco | Probabilidade | Impacto | Mitigação | Origem |
-| --- | --- | --- | --- | --- |
-| Transação de `changeStatus`, que “já é pesada”, fica mais lenta com a busca de webhooks e a inserção | Média | Médio | Índice em `webhooks.customerId`; uma única consulta e um único `createMany` por mudança | [09:04] Bruno; mitigação é Proposta, validar com Bruno |
-| Linhas presas em `PROCESSING` depois de queda do worker | Baixa | Alto | Recolocar como `PENDING` na inicialização | Proposta, validar com Diego (RFC Q9) |
-| Secret ou assinatura aparecendo em log | Média | Alto | Novos caminhos no `redact` do logger | `src/shared/logger/index.ts`; Proposta, validar com Sofia |
-| Outbox crescendo sem arquivamento | Alta | Baixo | Índices em `status` e `createdAt`; arquivamento fica para depois | [09:08] Diego |
-| Webhook cadastrado com PENDING nunca recebe nada | Baixa | Baixo | Schema recusa PENDING em `events` | `src/modules/orders/order.status.ts`; RFC Q13 |
+#### Transação de `changeStatus` mais lenta
 
-Probabilidade e impacto desta tabela são estimativas da redação. Proposta, validar com Larissa.
+- **Origem:** [09:04] Bruno
+- **Probabilidade:** média
+- **Impacto:** médio. A transação, que “já é pesada” ([09:04] Bruno), ganha a busca de webhooks e a inserção na outbox.
+- **Mitigação:**
+  - Índice em `webhooks.customerId`.
+  - Uma única consulta e um único `createMany` por mudança de status. Proposta, validar com Bruno.
+- **Plano de contingência:** medir o tempo de `PATCH /orders/:id/status` antes e depois da feature e, se piorar, revisar os índices com Bruno. Proposta, validar com Bruno.
+
+#### Linhas presas em `PROCESSING` depois de queda do worker
+
+- **Origem:** Proposta, validar com Diego (RFC Q9)
+- **Probabilidade:** baixa
+- **Impacto:** alto
+- **Mitigação:**
+  - Recolocar as linhas `PROCESSING` como `PENDING` na inicialização do worker.
+- **Plano de contingência:** o alerta de worker parado (seção 9) avisa a operação, que reinicia o processo. Proposta, validar com Diego.
+
+#### Secret ou assinatura aparecendo em log
+
+- **Origem:** `src/shared/logger/index.ts`
+- **Probabilidade:** média
+- **Impacto:** alto
+- **Mitigação:**
+  - Novos caminhos no `redact` do logger (seção 9). Proposta, validar com Sofia.
+  - Revisão de segurança antes do deploy ([09:46] Sofia).
+- **Plano de contingência:** rotacionar a secret exposta (seção 6.5) e avisar o cliente. Proposta, validar com Sofia.
+
+#### Outbox crescendo sem arquivamento
+
+- **Origem:** [09:08] Diego
+- **Probabilidade:** alta
+- **Impacto:** baixo
+- **Mitigação:**
+  - Índices em `status` e `createdAt` ([09:08] Diego).
+  - O arquivamento fica para depois, fora desta feature ([09:08] Diego).
+- **Plano de contingência:** se a leitura da outbox ficar lenta antes de existir o arquivamento, reabrir com Diego a decisão de arquivar, hoje fora desta feature. Proposta, validar com Diego.
+
+#### Webhook cadastrado com PENDING nunca recebe nada
+
+- **Origem:** `src/modules/orders/order.status.ts`; RFC Q13
+- **Probabilidade:** baixa
+- **Impacto:** baixo
+- **Mitigação:**
+  - O schema recusa PENDING em `events`.
+- **Plano de contingência:** se a RFC Q13 decidir que a criação do pedido gera evento, publicar também em `create`. Proposta, validar com Marcos.

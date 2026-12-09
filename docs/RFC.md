@@ -1,4 +1,4 @@
-# RFC — Sistema de Webhooks de Notificação de Pedidos
+# RFC: Sistema de Webhooks de Notificação de Pedidos
 
 | Campo | Valor |
 | --- | --- |
@@ -105,7 +105,7 @@ O raciocínio completo de cada descarte está no ADR indicado.
 
 **Riscos**
 
-Aqui ficam os riscos que nascem das decisões de arquitetura. Os riscos de produto (prazo da Atlas, cliente que não deduplica, indisponibilidade acima de 15 h, vazamento de secret e acesso a webhooks de outro customer) estão no [PRD](PRD.md#10-riscos-e-mitigação), e os de implementação no [FDD](FDD.md#13-riscos-e-mitigação).
+Aqui ficam os riscos que nascem das decisões de arquitetura. Os riscos de produto (prazo da Atlas, cliente que não deduplica, indisponibilidade acima de 15 h, vazamento de secret e acesso a webhooks de outro customer) estão no [PRD](PRD.md#11-riscos-e-mitigação), e os de implementação no [FDD](FDD.md#13-riscos-e-mitigação).
 
 | # | Risco | Origem | Mitigação |
 | --- | --- | --- | --- |
@@ -114,11 +114,11 @@ Aqui ficam os riscos que nascem das decisões de arquitetura. Os riscos de produ
 
 ## 7. Decisões relacionadas
 
-- [ADR-001 — Padrão Outbox no MySQL](adrs/ADR-001-outbox-no-mysql.md)
-- [ADR-002 — Worker em processo separado, lendo a outbox por polling](adrs/ADR-002-worker-separado-em-polling.md)
-- [ADR-003 — Retry com backoff e DLQ em tabela separada](adrs/ADR-003-retry-com-backoff-e-dlq.md)
-- [ADR-004 — Assinatura HMAC-SHA256 com secret por endpoint e rotação](adrs/ADR-004-hmac-sha256-com-secret-por-endpoint.md)
-- [ADR-005 — Garantia at-least-once com X-Event-Id](adrs/ADR-005-at-least-once-com-x-event-id.md)
-- [ADR-006 — Reuso dos padrões existentes do projeto](adrs/ADR-006-reuso-dos-padroes-do-projeto.md)
-- [ADR-007 — Payload do evento gravado como snapshot na inserção](adrs/ADR-007-payload-snapshot-na-insercao.md)
-- [ADR-008 — Filtro de status aplicado na inserção da outbox](adrs/ADR-008-filtro-de-status-na-insercao.md)
+- [ADR-001: Padrão Outbox no MySQL](adrs/ADR-001-outbox-no-mysql.md)
+- [ADR-002: Worker em processo separado, lendo a outbox por polling](adrs/ADR-002-worker-separado-em-polling.md)
+- [ADR-003: Retry com backoff e DLQ em tabela separada](adrs/ADR-003-retry-com-backoff-e-dlq.md)
+- [ADR-004: Assinatura HMAC-SHA256 com secret por endpoint e rotação](adrs/ADR-004-hmac-sha256-com-secret-por-endpoint.md)
+- [ADR-005: Garantia at-least-once com X-Event-Id](adrs/ADR-005-at-least-once-com-x-event-id.md)
+- [ADR-006: Reuso dos padrões existentes do projeto](adrs/ADR-006-reuso-dos-padroes-do-projeto.md)
+- [ADR-007: Payload do evento gravado como snapshot na inserção](adrs/ADR-007-payload-snapshot-na-insercao.md)
+- [ADR-008: Filtro de status aplicado na inserção da outbox](adrs/ADR-008-filtro-de-status-na-insercao.md)

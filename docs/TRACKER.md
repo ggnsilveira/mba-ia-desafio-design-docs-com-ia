@@ -1,6 +1,6 @@
 # Tracker de rastreabilidade
 
-Mapeia cada item dos documentos à sua origem na transcrição (`TRANSCRICAO.md`) ou no código. A tabela foi gerada a partir do inventário de trabalho da Fase 1, e não de memória: cada linha aponta para um trecho literal já conferido, e o gerador confirma que o item existe no documento citado.
+Mapeia cada item dos documentos à sua origem na transcrição (`TRANSCRICAO.md`) ou no código. A tabela foi gerada a partir do inventário de trabalho da Fase 1, e não de memória: cada linha aponta para um trecho literal já conferido. As linhas acrescentadas nas revisões seguintes passaram pela mesma conferência de fala, falante e caminho.
 
 **Convenções**
 
@@ -12,11 +12,11 @@ Mapeia cada item dos documentos à sua origem na transcrição (`TRANSCRICAO.md`
 
 | Indicador | Valor |
 | --- | --- |
-| Linhas na tabela principal | 391 |
-| Fonte `TRANSCRICAO` | 319 (82%) |
-| Fonte `CODIGO` | 72 (18%) |
-| Itens sem fonte direta (propostas) | 57 |
-| Itens identificáveis com linha no tracker | 391 de 448 (87%) |
+| Linhas na tabela principal | 417 |
+| Fonte `TRANSCRICAO` | 341 (82%) |
+| Fonte `CODIGO` | 76 (18%) |
+| Itens sem fonte direta (propostas) | 69 |
+| Itens identificáveis com linha no tracker | 417 de 486 (86%) |
 
 ## Tabela de rastreabilidade
 
@@ -25,6 +25,7 @@ Mapeia cada item dos documentos à sua origem na transcrição (`TRANSCRICAO.md`
 | PRD-META-01 | `docs/PRD.md` | Contexto | Marcos (PM) é o responsável pelos requisitos de produto | TRANSCRICAO | [09:31] Larissa |
 | PRD-CTX-01 | `docs/PRD.md` | Contexto | Três clientes B2B pediram notificação de mudança de status | TRANSCRICAO | [09:00] Marcos |
 | PRD-CTX-02 | `docs/PRD.md` | Restrição | Feature só de saída, da plataforma para o cliente | TRANSCRICAO | [09:02] Marcos |
+| PRD-CTX-03 | `docs/PRD.md` | Contexto | Implantação no OMS existente: módulo novo na API e worker separado | TRANSCRICAO | [09:27] Bruno |
 | PRD-PROB-01 | `docs/PRD.md` | Problema | Polling em GET /orders deixa a integração lenta e cara | TRANSCRICAO | [09:00] Marcos |
 | PRD-PROB-02 | `docs/PRD.md` | Problema | Risco de a Atlas migrar para o concorrente | TRANSCRICAO | [09:00] Marcos |
 | PRD-PROB-03 | `docs/PRD.md` | Problema | OMS não tem fila, eventos nem cliente HTTP | CODIGO | `package.json` |
@@ -78,6 +79,14 @@ Mapeia cada item dos documentos à sua origem na transcrição (`TRANSCRICAO.md`
 | PRD-NFR-09 | `docs/PRD.md` | Requisito Não Funcional | Novas tentativas por quase 15 h após a primeira falha | TRANSCRICAO | [09:17] Diego |
 | PRD-NFR-10 | `docs/PRD.md` | Requisito Não Funcional | Ordem só por pedido com worker único | TRANSCRICAO | [09:13] Larissa |
 | PRD-NFR-11 | `docs/PRD.md` | Requisito Não Funcional | Replay exige ADMIN; cadastro aceita qualquer autenticado | TRANSCRICAO | [09:36] Larissa |
+| PRD-NFR-12 | `docs/PRD.md` | Requisito Não Funcional | Com o worker parado, os eventos seguem registrados e saem quando ele volta | TRANSCRICAO | [09:06] Diego |
+| PRD-NFR-13 | `docs/PRD.md` | Requisito Não Funcional | Envios registrados no histórico e nos logs do Pino | TRANSCRICAO | [09:29] Bruno |
+| PRD-ARQ-01 | `docs/PRD.md` | Arquitetura | Outbox no MySQL na transação e worker em processo separado | TRANSCRICAO | [09:06] Diego |
+| PRD-ARQ-02 | `docs/PRD.md` | Arquitetura | Módulo de webhooks na API | TRANSCRICAO | [09:27] Bruno |
+| PRD-ARQ-03 | `docs/PRD.md` | Arquitetura | Worker com entry point src/worker.ts | TRANSCRICAO | [09:11] Larissa |
+| PRD-ARQ-04 | `docs/PRD.md` | Arquitetura | Tabelas de outbox, fila de falhas e configuração | TRANSCRICAO | [09:18] Diego |
+| PRD-ARQ-05 | `docs/PRD.md` | Integração | Mudança de status em OrderService registra o evento | CODIGO | `src/modules/orders/order.service.ts` |
+| PRD-ARQ-06 | `docs/PRD.md` | Integração | Endpoints https dos clientes recebem POST com JSON | TRANSCRICAO | [09:44] Diego |
 | PRD-DEC-01 | `docs/PRD.md` | Decisão | Outbox no banco atual | TRANSCRICAO | [09:08] Larissa |
 | PRD-DEC-02 | `docs/PRD.md` | Decisão | Worker separado com polling de 2 s | TRANSCRICAO | [09:09] Diego |
 | PRD-DEC-03 | `docs/PRD.md` | Decisão | 5 tentativas com backoff e DLQ | TRANSCRICAO | [09:17] Larissa |
@@ -278,6 +287,11 @@ Mapeia cada item dos documentos à sua origem na transcrição (`TRANSCRICAO.md`
 | ADR-008-CONS-02 | `docs/adrs/ADR-008-filtro-de-status-na-insercao.md` | Consequência | Nenhuma transição leva a PENDING | CODIGO | `src/modules/orders/order.status.ts` |
 | FDD-CTX-01 | `docs/FDD.md` | Contexto | changeStatus em transação Prisma | CODIGO | `src/modules/orders/order.service.ts` |
 | FDD-CTX-02 | `docs/FDD.md` | Contexto | Projeto sem fila nem processo em segundo plano | CODIGO | `package.json` |
+| FDD-RESTR-01 | `docs/FDD.md` | Restrição | Sem infraestrutura nova | TRANSCRICAO | [09:07] Diego |
+| FDD-RESTR-02 | `docs/FDD.md` | Restrição | Mesmo banco e mesma stack, em outro processo | TRANSCRICAO | [09:11] Diego |
+| FDD-RESTR-03 | `docs/FDD.md` | Restrição | Um único worker | TRANSCRICAO | [09:12] Diego |
+| FDD-RESTR-04 | `docs/FDD.md` | Restrição | URL só https | TRANSCRICAO | [09:23] Sofia |
+| FDD-RESTR-05 | `docs/FDD.md` | Restrição | Nenhuma biblioteca nova | TRANSCRICAO | [09:29] Bruno |
 | FDD-OT-01 | `docs/FDD.md` | Objetivo técnico | Nenhuma mudança sem evento | TRANSCRICAO | [09:40] Bruno |
 | FDD-OT-02 | `docs/FDD.md` | Objetivo técnico | Status não depende do cliente | TRANSCRICAO | [09:04] Bruno |
 | FDD-OT-03 | `docs/FDD.md` | Objetivo técnico | Entrega abaixo de 10 s | TRANSCRICAO | [09:02] Marcos |
@@ -355,6 +369,15 @@ Mapeia cada item dos documentos à sua origem na transcrição (`TRANSCRICAO.md`
 | FDD-RES-06 | `docs/FDD.md` | Resiliência | Shutdown como src/server.ts | CODIGO | `src/server.ts` |
 | FDD-RES-07 | `docs/FDD.md` | Resiliência | API reiniciando não afeta worker | TRANSCRICAO | [09:11] Diego |
 | FDD-RES-08 | `docs/FDD.md` | Resiliência | Ordem por pedido só com worker único | TRANSCRICAO | [09:13] Larissa |
+| FDD-PARAM-01 | `docs/FDD.md` | Configuração | Polling de 2000 ms | TRANSCRICAO | [09:09] Diego |
+| FDD-PARAM-02 | `docs/FDD.md` | Configuração | Timeout de 10000 ms por envio | TRANSCRICAO | [09:42] Diego |
+| FDD-PARAM-03 | `docs/FDD.md` | Configuração | Intervalos de retry 1 min a 12 h | TRANSCRICAO | [09:17] Larissa |
+| FDD-PARAM-04 | `docs/FDD.md` | Configuração | Limite de payload de 64KB | TRANSCRICAO | [09:24] Larissa |
+| FDD-PARAM-05 | `docs/FDD.md` | Configuração | Convivência de secrets por 24 h | TRANSCRICAO | [09:21] Sofia |
+| FDD-INV-01 | `docs/FDD.md` | Invariante | Status salvo implica evento salvo, e rollback desfaz os dois | TRANSCRICAO | [09:06] Diego |
+| FDD-INV-02 | `docs/FDD.md` | Invariante | Mesmo eventId em todos os envios e reenvios | TRANSCRICAO | [09:25] Diego |
+| FDD-INV-03 | `docs/FDD.md` | Invariante | Payload não muda depois da inserção | TRANSCRICAO | [09:52] Larissa |
+| FDD-INV-04 | `docs/FDD.md` | Invariante | Todo evento termina entregue ou na DLQ | TRANSCRICAO | [09:15] Diego |
 | FDD-OBS-01 | `docs/FDD.md` | Observabilidade | Logs com Pino existente | TRANSCRICAO | [09:29] Bruno |
 | FDD-OBS-02 | `docs/FDD.md` | Observabilidade | Log de replay exigido | TRANSCRICAO | [09:36] Sofia |
 | FDD-OBS-03 | `docs/FDD.md` | Observabilidade | Eventos de log em snake_case | CODIGO | `src/server.ts` |
@@ -368,6 +391,9 @@ Mapeia cada item dos documentos à sua origem na transcrição (`TRANSCRICAO.md`
 | FDD-DEP-05 | `docs/FDD.md` | Dependência | Rotas existentes inalteradas | CODIGO | `src/modules/orders/order.controller.ts` |
 | FDD-DEP-06 | `docs/FDD.md` | Dependência | Clientes: https, HMAC, dedup, portal | TRANSCRICAO | [09:26] Marcos |
 | FDD-DEP-07 | `docs/FDD.md` | Dependência | Revisão de segurança | TRANSCRICAO | [09:46] Sofia |
+| FDD-DEP-08 | `docs/FDD.md` | Dependência | MySQL 8.0 | CODIGO | `docker-compose.yml` |
+| FDD-DEP-09 | `docs/FDD.md` | Dependência | Versões mínimas de Prisma, Pino, Zod, Express e uuid | CODIGO | `package.json` |
+| FDD-DEP-10 | `docs/FDD.md` | Compatibilidade | Rotas novas sob o prefixo /api/v1 | CODIGO | `src/app.ts` |
 | FDD-INT-01 | `docs/FDD.md` | Integração | changeStatus chama publishWebhookEvent após orderStatusHistory.create | CODIGO | `src/modules/orders/order.service.ts` |
 | FDD-INT-01-T | `docs/FDD.md` | Decisão | Alteração crítica no changeStatus | TRANSCRICAO | [09:40] Bruno |
 | FDD-INT-02 | `docs/FDD.md` | Integração | Mapa de transições sem PENDING | CODIGO | `src/modules/orders/order.status.ts` |
@@ -428,6 +454,13 @@ Propostas da redação para lacunas que a reunião não fechou. Cada uma está m
 | PROP-PRD-06 | `docs/PRD.md` | Acompanhar a métrica de latência em produção | Diego | TST-05 |
 | PROP-PRD-07 | `docs/PRD.md` | Validação com os clientes no ambiente deles | Marcos | TST-06 |
 | PROP-PRD-08 | `docs/PRD.md` | Meta de 100% dos eventos entregues ou na DLQ | Diego | OBJ-05 |
+| PROP-PRD-09 | `docs/PRD.md` | Prioridade dos problemas e dos requisitos funcionais | Marcos | PROB e RF |
+| PROP-PRD-10 | `docs/PRD.md` | Customer inexistente recusado, campos editáveis e pendentes do webhook removido | Bruno | RF-01, RF-03, RF-04 |
+| PROP-PRD-11 | `docs/PRD.md` | Secret oculta fora da criação, descarte pelo cliente e segunda rotação | Sofia | RF-02, RF-05, RF-09, RF-10 |
+| PROP-PRD-12 | `docs/PRD.md` | Envio direto para a fila de falhas e reprocessamento único | Diego | RF-13, RF-14 |
+| PROP-PRD-13 | `docs/PRD.md` | PENDING não pode ser escolhido no filtro | Marcos | RF-06 |
+| PROP-PRD-14 | `docs/PRD.md` | Meta de 99,9% do tempo com o worker no ar | Diego | RNF-12 |
+| PROP-PRD-15 | `docs/PRD.md` | Planos de contingência dos riscos de produto | Marcos, Sofia | Riscos |
 | PROP-ADR-01 | `docs/adrs/ADR-003-retry-com-backoff-e-dlq.md` | Estado FAILED como falha temporária, à espera de retry | Diego | RFC Q14 |
 | PROP-RFC-01 | `docs/RFC.md` | Mitigação do R1: medir latência e reabrir vários workers | Diego | R1 |
 | PROP-FDD-01 | `docs/FDD.md` | Uma linha de outbox por par evento/webhook | Diego, Bruno | RFC Q7 |
@@ -436,14 +469,14 @@ Propostas da redação para lacunas que a reunião não fechou. Cada uma está m
 | PROP-FDD-04 | `docs/FDD.md` | replayedAt para impedir replay duplicado | Diego | Inventário L9 |
 | PROP-FDD-05 | `docs/FDD.md` | Tabela própria para o histórico de entregas | Diego | Inventário L19 |
 | PROP-FDD-06 | `docs/FDD.md` | Outbox e DLQ sem FK para webhooks | Bruno | Inventário L10 |
-| PROP-FDD-07 | `docs/FDD.md` | Local de publishWebhookEvent em webhook.publisher.ts | Bruno | — |
+| PROP-FDD-07 | `docs/FDD.md` | Local de publishWebhookEvent em webhook.publisher.ts | Bruno | n/a |
 | PROP-FDD-08 | `docs/FDD.md` | Lote de 10 linhas por ciclo | Diego | Inventário L13 |
 | PROP-FDD-09 | `docs/FDD.md` | Webhook inativo ou removido leva o evento à DLQ | Bruno | Inventário L20 |
 | PROP-FDD-10 | `docs/FDD.md` | Limite de 64KB checado no envio, 65.536 bytes | Larissa, Sofia | RFC Q8 |
 | PROP-FDD-11 | `docs/FDD.md` | Só 2xx conta como sucesso | Diego | Inventário L2 |
 | PROP-FDD-12 | `docs/FDD.md` | PROCESSING volta a PENDING na inicialização | Diego | RFC Q9 |
 | PROP-FDD-13 | `docs/FDD.md` | Nome webhook.worker.ts | Bruno | Inventário L18 |
-| PROP-FDD-14 | `docs/FDD.md` | Remover a linha da outbox ao ir para a DLQ | Diego | — |
+| PROP-FDD-14 | `docs/FDD.md` | Remover a linha da outbox ao ir para a DLQ | Diego | n/a |
 | PROP-FDD-15 | `docs/FDD.md` | 409 em replay repetido | Diego | Inventário L9 |
 | PROP-FDD-16 | `docs/FDD.md` | Replay mantém eventId e zera attempts | Diego | Inventário L9 |
 | PROP-FDD-17 | `docs/FDD.md` | Caminhos dos endpoints não ditos, customerId no body do cadastro e no path da listagem | Bruno | RFC Q3 |
@@ -454,26 +487,31 @@ Propostas da redação para lacunas que a reunião não fechou. Cada uma está m
 | PROP-FDD-22 | `docs/FDD.md` | active false leva pendentes à DLQ | Bruno | Inventário L20 |
 | PROP-FDD-23 | `docs/FDD.md` | DELETE físico com histórico em cascata | Bruno | Inventário L10 |
 | PROP-FDD-24 | `docs/FDD.md` | Segunda rotação nas 24 h derruba a secret mais antiga | Sofia | RFC Q5 |
-| PROP-FDD-25 | `docs/FDD.md` | Limite de tamanho do responseBody | Diego | — |
-| PROP-FDD-26 | `docs/FDD.md` | Replay responde 202 | Diego | — |
+| PROP-FDD-25 | `docs/FDD.md` | Limite de tamanho do responseBody | Diego | n/a |
+| PROP-FDD-26 | `docs/FDD.md` | Replay responde 202 | Diego | n/a |
 | PROP-FDD-27 | `docs/FDD.md` | Nenhum campo básico além de total_cents | Diego, Marcos | Inventário L11 |
-| PROP-FDD-28 | `docs/FDD.md` | timestamp do corpo = momento da mudança | Diego | — |
+| PROP-FDD-28 | `docs/FDD.md` | timestamp do corpo = momento da mudança | Diego | n/a |
 | PROP-FDD-29 | `docs/FDD.md` | X-Signature em hex minúsculo, sem prefixo | Sofia | RFC Q11 |
-| PROP-FDD-30 | `docs/FDD.md` | Códigos WEBHOOK_CUSTOMER_NOT_FOUND e WEBHOOK_DEAD_LETTER_* | Bruno, Diego | — |
-| PROP-FDD-31 | `docs/FDD.md` | Códigos WEBHOOK_DELIVERY_FAILED e WEBHOOK_INACTIVE | Diego, Bruno | — |
-| PROP-FDD-32 | `docs/FDD.md` | fetch nativo com AbortSignal | Diego | — |
-| PROP-FDD-33 | `docs/FDD.md` | Banco indisponível no ciclo: loga e segue | Diego | — |
-| PROP-FDD-34 | `docs/FDD.md` | Desligamento gracioso do worker | Diego | — |
-| PROP-FDD-35 | `docs/FDD.md` | Nomes dos eventos de log | Diego | — |
-| PROP-FDD-36 | `docs/FDD.md` | Logger filho com component webhook-worker | Diego | — |
+| PROP-FDD-30 | `docs/FDD.md` | Códigos WEBHOOK_CUSTOMER_NOT_FOUND e WEBHOOK_DEAD_LETTER_* | Bruno, Diego | n/a |
+| PROP-FDD-31 | `docs/FDD.md` | Códigos WEBHOOK_DELIVERY_FAILED e WEBHOOK_INACTIVE | Diego, Bruno | n/a |
+| PROP-FDD-32 | `docs/FDD.md` | fetch nativo com AbortSignal | Diego | n/a |
+| PROP-FDD-33 | `docs/FDD.md` | Banco indisponível no ciclo: loga e segue | Diego | n/a |
+| PROP-FDD-34 | `docs/FDD.md` | Desligamento gracioso do worker | Diego | n/a |
+| PROP-FDD-35 | `docs/FDD.md` | Nomes dos eventos de log | Diego | n/a |
+| PROP-FDD-36 | `docs/FDD.md` | Logger filho com component webhook-worker | Diego | n/a |
 | PROP-FDD-37 | `docs/FDD.md` | Novos caminhos no redact | Sofia | Inventário L17 |
 | PROP-FDD-38 | `docs/FDD.md` | Métricas a partir das tabelas e logs | Diego | Inventário L12 |
 | PROP-FDD-39 | `docs/FDD.md` | Tracing por eventId e orderId | Diego | Inventário L12 |
-| PROP-FDD-40 | `docs/FDD.md` | Nomes dos scripts worker e start:worker | Larissa | — |
-| PROP-FDD-41 | `docs/FDD.md` | Classes Webhook*Error em http-errors.ts | Bruno | — |
-| PROP-FDD-42 | `docs/FDD.md` | Mitigação da transação mais lenta | Bruno | — |
-| PROP-FDD-43 | `docs/FDD.md` | Probabilidade e impacto dos riscos de implementação | Larissa | — |
+| PROP-FDD-40 | `docs/FDD.md` | Nomes dos scripts worker e start:worker | Larissa | n/a |
+| PROP-FDD-41 | `docs/FDD.md` | Classes Webhook*Error em http-errors.ts | Bruno | n/a |
+| PROP-FDD-42 | `docs/FDD.md` | Mitigação da transação mais lenta | Bruno | n/a |
+| PROP-FDD-43 | `docs/FDD.md` | Probabilidade e impacto dos riscos de implementação | Larissa | n/a |
 | PROP-FDD-44 | `docs/FDD.md` | Tratar P2003 como 409 no error middleware | Bruno | Integração |
 | PROP-FDD-45 | `docs/FDD.md` | Campos previousSecret e previousSecretExpiresAt para a convivência de 24 h | Sofia | RFC Q5 |
-| PROP-FDD-46 | `docs/FDD.md` | Nome do código WEBHOOK_MAX_ATTEMPTS_EXCEEDED | Diego | — |
+| PROP-FDD-46 | `docs/FDD.md` | Nome do código WEBHOOK_MAX_ATTEMPTS_EXCEEDED | Diego | n/a |
 | PROP-FDD-47 | `docs/FDD.md` | Payload acima de 64KB vai para a DLQ, sem envio | Larissa, Sofia | RFC Q8 |
+| PROP-FDD-48 | `docs/FDD.md` | Suposições de volume e de resposta 2xx do cliente | Diego | Seção 1 |
+| PROP-FDD-49 | `docs/FDD.md` | Nomes das constantes de configuração | Bruno | Seção 8 |
+| PROP-FDD-50 | `docs/FDD.md` | Spans de tracing e amostragem de 100% | Diego | Seção 9 |
+| PROP-FDD-51 | `docs/FDD.md` | Painel interno de operação e alertas | Diego | Seção 9 |
+| PROP-FDD-52 | `docs/FDD.md` | Mitigações e planos de contingência dos riscos de implementação | Larissa, Bruno, Diego, Sofia | Seção 13 |
