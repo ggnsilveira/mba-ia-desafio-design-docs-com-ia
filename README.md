@@ -15,7 +15,7 @@ A exigência central é que nada seja inventado. Cada requisito, decisão ou res
 
 ## Workflow adotado
 
-O trabalho seguiu cinco fases, com uma parada para revisão ao fim de cada uma, depois uma avaliação independente e, por fim, uma revisão pela régua do material do professor. A ordem é a sugerida no enunciado: decisões primeiro, PRD por último.
+O trabalho seguiu cinco fases, com uma parada para revisão ao fim de cada uma, depois uma avaliação independente e, por fim, uma conferência com o formato do curso, que o enunciado exige. A ordem é a sugerida no enunciado: decisões primeiro, PRD por último.
 
 1. **Inventário.** Antes de qualquer documento, a IA montou um arquivo de trabalho, fora da entrega, com:
    - cada fala relevante da transcrição, com trecho literal, categoria (decisão, requisito, restrição, descartado, adiado, em aberto) e `[hh:mm] Nome`;
@@ -26,8 +26,8 @@ O trabalho seguiu cinco fases, com uma parada para revisão ao fim de cada uma, 
 3. **FDD**, com a seção "Integração com o sistema existente" apoiada no mapa de código da fase 1.
 4. **PRD e Tracker.** O tracker foi gerado por script a partir do inventário, e não escrito de memória.
 5. **Autochecagem.** Foi feita critério a critério do enunciado, com grep de toda referência `[hh:mm] Nome` e de todo caminho citado, e com o confronto dos números com os valores canônicos.
-6. **Avaliação independente.** Uma sessão nova, sem o histórico da escrita, fez o papel de corretor exigente. Na primeira rodada, só de leitura, ela comparou esta entrega com outras duas versões do mesmo desafio e listou os problemas por gravidade. Eu escolhi quais corrigir. Depois, a mesma sessão aplicou as correções aprovadas e reavaliou o resultado mais três vezes.
-7. **Revisão pela régua do professor.** O avaliador passou a usar também o material do curso: os prompts de PRD e de FDD do professor, com seus esqueletos e checagens de consistência, e o plugin de ADRs dele. A IA reestruturou o PRD e o FDD nesse formato.
+6. **Avaliação independente.** Uma sessão nova, sem o histórico da escrita, fez o papel de corretor exigente. Na primeira rodada, só de leitura, ela comparou esta entrega com outras duas versões que eu tinha feito do mesmo desafio e listou os problemas por gravidade. Eu escolhi quais corrigir. Depois, a mesma sessão aplicou as correções que aprovei e reavaliou o resultado mais três vezes.
+7. **Conferência com o formato do curso.** O enunciado pede que PRD, RFC e FDD sigam o formato apresentado no curso. Pedi que o avaliador conferisse a entrega também contra o material do professor: os prompts de PRD e de FDD, com seus esqueletos e checagens de consistência, e o plugin de ADRs. Aprovei a reestruturação do PRD e do FDD nesse formato e a remoção dos travessões. Nos ADRs, decidi manter a variante de MADR aceita pelo enunciado, sem passar para o MADR estrito do plugin.
 
 Duas regras guiaram a interação:
 - **Fronteira entre documentos:** cada conteúdo mora num lugar só, e os outros documentos usam link.
@@ -92,7 +92,7 @@ Observação: o arquivo de inventário da Fase 1 deve ficar fora de docs/ e não
 pode ir para o commit.
 ```
 
-**4. Avaliação independente (trecho literal do pedido, feito numa sessão separada).** Põe um corretor sem o contexto da escrita para achar o que a autochecagem deixou passar. O pedido completo também descrevia as três versões comparadas, com caminhos locais, e uma parte 2 de comparação entre elas; aqui ficam a abertura e a parte 1, sem cortes.
+**4. Avaliação independente (trecho literal do pedido, feito numa sessão separada).** Põe um corretor sem o contexto da escrita para achar o que a autochecagem deixou passar. O pedido completo também descrevia as três versões comparadas (esta e duas anteriores minhas), com caminhos locais, e uma parte 2 de comparação entre elas; aqui ficam a abertura e a parte 1, sem cortes.
 
 ```text
 Atue como AVALIADOR (corretor) exigente do desafio "Da Reunião ao Documento: Design Docs Gerados por IA" do MBA FullCycle. É uma revisão SOMENTE LEITURA: não altere nenhum arquivo, não commite, não dê push e não instale nada.
@@ -126,7 +126,7 @@ Para cada versão, verifique:
 
 ## Iterações e ajustes
 
-Foram sete iterações principais: uma por fase, cada uma fechada com revisão antes da seguinte, a da avaliação independente e a da revisão pela régua do professor. Dentro delas, as checagens automáticas pegaram erros que a primeira versão da IA deixou passar.
+Foram sete iterações principais: uma por fase, cada uma fechada com revisão antes da seguinte, a da avaliação independente e a da conferência com o formato do curso. Dentro delas, as checagens automáticas pegaram erros que a primeira versão da IA deixou passar.
 
 **Falas ambíguas (fase 1).** A IA encontrou 10 pontos em que a transcrição admite mais de uma leitura e parou para perguntar. Os principais:
 - **"5 tentativas"** ([09:17] Larissa): com 5 intervalos de backoff e "quase 15 horas" de janela, a conta só fecha se o envio inicial não for uma das 5. A frase ficou literal e a dúvida virou a questão Q2 do RFC.
@@ -164,7 +164,7 @@ As fontes foram acrescentadas e o inventário completado, até zero divergência
 
 Uma segunda rodada da avaliação, sobre a versão corrigida, achou efeitos colaterais da própria correção: o resumo do RFC ainda falava em 13 questões, a nova rota de listagem não cabia no router montado em `/webhooks`, e três critérios de aceite do FDD afirmavam como fato o que o corpo do documento marcava como proposta. Os três foram ajustados.
 
-**Régua do professor (fase 7).** Até aqui, o avaliador só usava os critérios do enunciado, e a entrega passava em todos. Quando ele passou a seguir o material do curso, apareceram lacunas de formato:
+**Formato do curso (fase 7).** Até aqui, o avaliador só usava os critérios de aceite do enunciado, e a entrega passava em todos. Quando ele conferiu também o formato do curso, apareceram lacunas:
 - **PRD:** os requisitos funcionais eram uma linha de tabela, sem fluxo principal, exceções, erros previstos e prioridade. Faltavam a seção "Arquitetura e abordagem", os requisitos não funcionais por categoria (com disponibilidade) e o plano de contingência de cada risco.
 - **FDD:** faltavam suposições e restrições, parâmetros com valor default, invariantes, spans e amostragem de tracing, dashboards e alertas, versões mínimas das dependências e contingência nos riscos.
 - **Estilo:** os prompts do professor pedem para não usar travessões, e eles apareciam em títulos, links e no tracker.
