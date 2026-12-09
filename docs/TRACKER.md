@@ -221,7 +221,7 @@ Mapeia cada item dos documentos à sua origem na transcrição (`TRANSCRICAO.md`
 | ADR-004-DEC-01 | `docs/adrs/ADR-004-hmac-sha256-com-secret-por-endpoint.md` | Decisão | Assinatura no header X-Signature | TRANSCRICAO | [09:20] Sofia |
 | ADR-004-DEC-02 | `docs/adrs/ADR-004-hmac-sha256-com-secret-por-endpoint.md` | Decisão | Algoritmo SHA-256 | TRANSCRICAO | [09:20] Sofia |
 | ADR-004-DEC-03 | `docs/adrs/ADR-004-hmac-sha256-com-secret-por-endpoint.md` | Decisão | Secret por endpoint | TRANSCRICAO | [09:21] Sofia |
-| ADR-004-DEC-04 | `docs/adrs/ADR-004-hmac-sha256-com-secret-por-endpoint.md` | Decisão | Configuração guarda url, secret, customer_id e ativo | TRANSCRICAO | [09:21] Bruno |
+| ADR-004-DEC-04 | `docs/adrs/ADR-004-hmac-sha256-com-secret-por-endpoint.md` | Decisão | Configuração guarda url, secret, customer_id e ativo | TRANSCRICAO | [09:21] Sofia |
 | ADR-004-DEC-05 | `docs/adrs/ADR-004-hmac-sha256-com-secret-por-endpoint.md` | Requisito Funcional | Secret gerada pela plataforma | TRANSCRICAO | [09:31] Marcos |
 | ADR-004-DEC-06 | `docs/adrs/ADR-004-hmac-sha256-com-secret-por-endpoint.md` | Requisito Funcional | Rotação com antiga válida por 24 h | TRANSCRICAO | [09:21] Sofia |
 | ADR-004-DEC-07 | `docs/adrs/ADR-004-hmac-sha256-com-secret-por-endpoint.md` | Restrição | Revisão de segurança de 2 dias úteis | TRANSCRICAO | [09:46] Sofia |

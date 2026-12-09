@@ -19,7 +19,7 @@ Vazamento de secret já aconteceu: “A gente já teve cliente que vazou secret 
 “Decidido: HMAC-SHA256 sobre o corpo do request, secret por endpoint, suporte a rotação com grace period de 24h.” ([09:22] Sofia)
 
 1. O corpo do request é assinado com HMAC-SHA256 e a assinatura vai no header `X-Signature` ([09:20] Sofia; [09:44] Diego).
-2. Cada endpoint de webhook tem secret própria: “Não é uma secret global da nossa plataforma.” ([09:21] Sofia). Ela fica na configuração do webhook junto de url, customer_id e estado ativo ([09:21] Bruno, confirmado por Sofia).
+2. Cada endpoint de webhook tem secret própria: “Não é uma secret global da nossa plataforma.” ([09:21] Sofia). Ela fica na configuração do webhook junto de url, customer_id e estado ativo. A pergunta é de Bruno ([09:21] Bruno), e a confirmação, “Sim.”, é de Sofia ([09:21] Sofia).
 3. A secret é gerada pela plataforma e devolvida na criação do webhook ([09:31] Marcos).
 4. A secret é rotacionável pela API. “Quando ele rotaciona, a antiga fica válida por 24 horas em paralelo, pra ele ter tempo de migrar os sistemas dele. Depois disso, a antiga morre.” ([09:21] Sofia). Como a secret antiga continua “válida” num envio que parte da plataforma é a questão Q5 do [RFC](../RFC.md).
 5. Antes do deploy, Sofia revisa o código de segurança por pelo menos dois dias úteis, com atenção a “HMAC e geração de secret” ([09:46] Sofia).

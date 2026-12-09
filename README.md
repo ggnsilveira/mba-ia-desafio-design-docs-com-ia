@@ -91,17 +91,36 @@ Observação: o arquivo de inventário da Fase 1 deve ficar fora de docs/ e não
 pode ir para o commit.
 ```
 
-**4. Avaliação independente (resumo do pedido, feito numa sessão separada).** Põe um corretor sem o contexto da escrita para achar o que a autochecagem deixou passar.
+**4. Avaliação independente (trecho literal do pedido, feito numa sessão separada).** Põe um corretor sem o contexto da escrita para achar o que a autochecagem deixou passar. O pedido completo também descrevia as três versões comparadas, com caminhos locais, e uma parte 2 de comparação entre elas; aqui ficam a abertura e a parte 1, sem cortes.
 
 ```text
-Aja como avaliador exigente do desafio. Revisão só de leitura. Para cada
-versão: cada critério de aceite com ✅/⚠️/❌ e arquivo:linha; cada citação
-[hh:mm] Nome com o falante certo e uma amostra conferida por sentido
-("tentativas" ≠ "retentativas"); números consistentes (tentativas, backoff,
-timeout, 64 KB, 24 h, 10 s, 2 s); decisões inventadas, omitidas ou lacunas
-preenchidas sem marca de proposta; afirmações falsas sobre o código;
-fronteira entre documentos; qualidade de ADRs, FDD e tracker. No fim, os
-problemas por gravidade e o que corrigir antes do push.
+Atue como AVALIADOR (corretor) exigente do desafio "Da Reunião ao Documento: Design Docs Gerados por IA" do MBA FullCycle. É uma revisão SOMENTE LEITURA: não altere nenhum arquivo, não commite, não dê push e não instale nada.
+
+## Parte 1: avaliar cada versão separadamente
+
+Para cada versão, verifique:
+
+1. **Critérios de aceite.** Cada critério do enunciado, com ✅/⚠️/❌ e a evidência em arquivo:linha.
+2. **Rastreabilidade.**
+   - Extraia todas as citações [hh:mm] Nome e confira se cada uma existe na transcrição com o falante certo.
+   - Por amostragem, confira se a fala sustenta a afirmação, sem trocar palavras (por exemplo, "tentativas" ≠ "retentativas").
+   - Confira se os caminhos de código citados existem ou estão marcados como novos.
+3. **Consistência de números.** Tentativas, backoff, timeout, 64 KB, 24 h, 10 s e 2 s, entre os documentos da versão.
+4. **Fidelidade à reunião.**
+   - Decisões inventadas.
+   - Decisões importantes que ficaram de fora.
+   - Itens descartados ou adiados que viraram requisito.
+   - Lacunas preenchidas sem marca de proposta ou hipótese.
+   - Afirmações falsas sobre o código existente.
+5. **Fronteira entre documentos.**
+   - O RFC tem de 2 a 4 páginas e não traz detalhe de implementação.
+   - Não há duplicação onde caberia um link.
+6. **Qualidade.**
+   - ADRs: uma decisão fechada por arquivo, com alternativas reais.
+   - FDD: dá para implementar a partir dele.
+   - Tracker: tipos coerentes, cobertura de pelo menos 80%, pelo menos 70% de linhas TRANSCRICAO e pelo menos 5 linhas CODIGO, sem propostas disfarçadas de fala da reunião.
+   - Legibilidade: tamanho e redundância.
+7. **Diff com o upstream.** `git diff upstream/main --stat` toca só docs/ e README.md.
 ```
 
 ## Iterações e ajustes
